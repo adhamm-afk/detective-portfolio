@@ -332,7 +332,10 @@ export default function InspectionModal({
 
       case 'polaroid-scenery':
       case 'polaroid-adventure': {
-        const subset = modalId === 'polaroid-scenery' ? HOBBIES.slice(0, 2) : [HOBBIES[2]];
+        const subset =
+          modalId === 'polaroid-scenery'
+            ? HOBBIES.filter((h) => h.id === 'scenery' || h.id.startsWith('exotic-cars'))
+            : [HOBBIES[2]];
         return (
           <>
             <div className="font-typewriter" style={{ fontSize: '12px', color: '#8e1717', fontWeight: 700 }}>
@@ -373,7 +376,7 @@ export default function InspectionModal({
                 fontSize: '13px',
               }}
             >
-              <Camera size={15} /> Open All 5 Hobbies &amp; Field Photos
+              <Camera size={15} /> Open All {HOBBIES.length} Hobbies &amp; Field Photos
             </button>
           </>
         );

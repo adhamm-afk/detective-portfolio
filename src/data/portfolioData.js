@@ -92,30 +92,30 @@ export const HOBBIES = [
     title: 'Scenery Photography',
     tag: 'EXHIBIT A-01',
     image: './images/hobbies/scenery.jpg',
-    caption: 'Chasing Golden Hour',
+    caption: 'Waterfall & Rock Face',
     description:
-      'Capturing misty mountain valleys, coastal roads, and quiet horizons. I love framing natural light and atmosphere wherever a road trip leads.',
-    location: 'Coastal Cliffs & Highlands',
+      'Capturing cascading mountain waterfalls, misty valleys, and natural landscapes wherever a road trip or trail leads.',
+    location: 'Highland Waterfalls',
   },
   {
     id: 'exotic-cars',
     title: 'Exotic Cars',
     tag: 'EXHIBIT A-02',
     image: './images/hobbies/exotic-cars.jpg',
-    caption: 'Engineering & Speed',
+    caption: 'Porsche 911 & Gold Rims',
     description:
-      'Fascinated by automotive design, aerodynamics, and photographing exotic machines—especially sleek coupes and supercars against dramatic backdrops.',
-    location: 'Overlook & Street Spotting',
+      'Fascinated by automotive design, stance, and photographing exotic sports cars—like this deep blue Porsche 911 on gold forged wheels.',
+    location: 'Harman Motors Showcase',
   },
   {
     id: 'adventuring',
     title: 'Adventuring',
     tag: 'EXHIBIT A-03',
     image: './images/hobbies/adventure.jpg',
-    caption: 'Off the Beaten Trail',
+    caption: 'Misty Hillside Camp',
     description:
-      'Always eager to explore unfamiliar trails, climb viewpoints before sunrise, and discover new places just for the thrill of seeing what lies beyond the ridge.',
-    location: 'Mountain Ridges & Trails',
+      'Always eager to explore foggy hills, camp surrounded by greenery, and discover new places just for the thrill of seeing what lies beyond the ridge.',
+    location: 'Hillside Retreat & Trails',
   },
   {
     id: 'movies',
@@ -136,6 +136,26 @@ export const HOBBIES = [
     description:
       'Exploring story-driven detective mysteries, open-world adventures, and competitive sessions that inspire the interactive feel of my web projects.',
     location: 'Night Desk Setup',
+  },
+  {
+    id: 'exotic-cars-lineup',
+    title: 'Exotic Cars & Superbike',
+    tag: 'EXHIBIT A-06',
+    image: './images/hobbies/exotic-cars-lineup.jpg',
+    caption: 'Red Carpet Lineup',
+    description:
+      'Spotting a full row of performance machines—Kawasaki Ninja, Porsche 911, coupes, and muscle cars lined up side by side.',
+    location: 'Harman Motors Showcase',
+  },
+  {
+    id: 'exotic-cars-rear',
+    title: 'Exotic Cars — Rear Stance',
+    tag: 'EXHIBIT A-07',
+    image: './images/hobbies/exotic-cars-rear.jpg',
+    caption: 'Wings & Tailpipes',
+    description:
+      'Rear three-quarter angle capturing the Porsche aero wing, crimson coupes, and yellow M4 lined up at the meet.',
+    location: 'Harman Motors Showcase',
   },
 ];
 

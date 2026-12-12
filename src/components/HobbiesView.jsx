@@ -5,6 +5,8 @@ import { HOBBIES } from '../data/portfolioData';
 const HOBBY_ICONS = {
   scenery: Camera,
   'exotic-cars': Car,
+  'exotic-cars-lineup': Car,
+  'exotic-cars-rear': Car,
   adventuring: Compass,
   movies: Film,
   gaming: Gamepad2,
@@ -60,7 +62,7 @@ export default function HobbiesView({ onBack }) {
             border: '1px solid #c5b99d',
           }}
         >
-          5 EXHIBITS LOGGED • CLICK ANY POLAROID
+          {HOBBIES.length} EXHIBITS LOGGED • CLICK ANY POLAROID
         </div>
       </div>
 
