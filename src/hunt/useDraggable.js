@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 // Drag any .pinned-item around the board. Uses the CSS `translate` property
 // so each card keeps its own tilt. A card with data-drag-clue="id" triggers
 // that clue when it is dragged far enough.
-export function useDraggable(ref, onClueDrag) {
+export function useDraggable(ref, onClueDrag, onProgress) {
   useEffect(() => {
     const root = ref.current;
     if (!root) return undefined;
@@ -37,6 +37,11 @@ export function useDraggable(ref, onClueDrag) {
       if (el.dataset.dragClue && Math.hypot(e.clientX - x, e.clientY - y) >= 60) {
         onClueDrag(el.dataset.dragClue);
       }
+      if (onProgress) {
+        const items = [...root.querySelectorAll('.pinned-item')];
+        const n = items.filter((i) => i.style.translate && i.style.translate !== 'none' && i.style.translate !== '0px 0px').length;
+        onProgress(items.length ? n / items.length : 0);
+      }
     };
 
     root.addEventListener('pointerdown', down);
@@ -47,5 +52,5 @@ export function useDraggable(ref, onClueDrag) {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
     };
-  }, [ref, onClueDrag]);
+  }, [ref, onClueDrag, onProgress]);
 }

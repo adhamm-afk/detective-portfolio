@@ -1,16 +1,17 @@
 import { createContext, useEffect, useState } from 'react';
-import { HIDDEN_CLUES, SECRET_CLUE } from '../data/clueHunt';
+import { CLEARED_CLUE, HIDDEN_CLUES, SECRET_CLUE } from '../data/clueHunt';
 
 export const HuntContext = createContext(null);
 const KEY = 'adham_hidden_clues_v1';
 const IDLE_MS = 30000;
-const EMPTY = { found: [], secret: false, finaleSeen: false };
+const EMPTY = { found: [], secret: false, cleared: false, finaleSeen: false };
+const CLEAR_AT = 1; // share of cards that must be moved (1 = all of them)
 
 export function useHuntState() {
   const [state, setState] = useState(() => {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { found: Array.isArray(s.found) ? s.found : [], secret: !!s.secret, finaleSeen: !!s.finaleSeen };
+      return { found: Array.isArray(s.found) ? s.found : [], secret: !!s.secret, cleared: !!s.cleared, finaleSeen: !!s.finaleSeen };
     } catch { return EMPTY; }
   });
   const [reveal, setReveal] = useState(null);
@@ -20,6 +21,7 @@ export function useHuntState() {
   const [toast, setToast] = useState(null);
   const [uv, setUv] = useState(false);
   const [game, setGame] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
@@ -39,6 +41,11 @@ export function useHuntState() {
     if (id === SECRET_CLUE.id) {
       setReveal({ ...SECRET_CLUE, isNew: !state.secret });
       if (!state.secret) setState((s) => ({ ...s, secret: true }));
+      return;
+    }
+    if (id === CLEARED_CLUE.id) {
+      setReveal({ ...CLEARED_CLUE, isNew: !state.cleared });
+      if (!state.cleared) setState((s) => ({ ...s, cleared: true }));
       return;
     }
     const clue = HIDDEN_CLUES.find((c) => c.id === id);
@@ -88,6 +95,12 @@ export function useHuntState() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Moving every card on the board reveals the message carved into the cork.
+  useEffect(() => {
+    if (progress >= CLEAR_AT && !state.cleared) find(CLEARED_CLUE.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress]);
+
   // Secret clue: type "elementary" anywhere
   useEffect(() => {
     let buf = '';
@@ -104,13 +117,17 @@ export function useHuntState() {
 
   const xp =
     HIDDEN_CLUES.filter((c) => state.found.includes(c.id)).reduce((n, c) => n + c.xp, 0) +
-    (state.secret ? SECRET_CLUE.xp : 0);
+    (state.secret ? SECRET_CLUE.xp : 0) +
+    (state.cleared ? CLEARED_CLUE.xp : 0);
 
   return {
-    ...state, xp, reveal, notebook, finale, hintId, toast, uv, game,
+    ...state, xp, reveal, notebook, finale, hintId, toast, uv, game, progress, setProgress,
     openGame: () => setGame(true), closeGame: () => setGame(false),
     toggleUv: () => setUv((u) => !u),
-    tidy: () => document.querySelectorAll('.pinned-item').forEach((el) => { el.style.translate = ''; }),
+    tidy: () => {
+      document.querySelectorAll('.pinned-item').forEach((el) => { el.style.translate = ''; });
+      setProgress(0);
+    },
     find, closeReveal,
     openNotebook: () => setNotebook(true), closeNotebook: () => setNotebook(false),
     closeFinale: () => setFinale(false), replayFinale: () => { setNotebook(false); setFinale(true); },

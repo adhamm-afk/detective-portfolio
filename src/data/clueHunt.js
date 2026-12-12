@@ -39,3 +39,9 @@ export const RANKS = [
   { min: 0, name: 'Rookie' },
 ];
 export const getRank = (n) => RANKS.find((r) => n >= r.min).name;
+
+export const CLEARED_CLUE = {
+  id: 'cleared', xp: 50, title: 'Secret Clue: Cleared Board',
+  text: 'You moved every case file and found the message carved into the cork: nothing hides from a detective.',
+  note: 'Thorough. Leaves no stone, or pin, unturned.',
+};

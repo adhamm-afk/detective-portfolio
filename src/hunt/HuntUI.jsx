@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Flashlight, RotateCcw, X } from 'lucide-react';
-import { HIDDEN_CLUES, SECRET_CLUE, getRank } from '../data/clueHunt';
+import { CLEARED_CLUE, HIDDEN_CLUES, SECRET_CLUE, getRank } from '../data/clueHunt';
 import { PROFILE } from '../data/portfolioData';
 import CatchGame, { readGame } from './CatchGame';
 
@@ -52,7 +52,7 @@ export default function HuntUI({ hunt }) {
             <div className="font-typewriter hunt-kicker">DETECTIVE&apos;S NOTEBOOK</div>
             <h2>{count}/{total} hidden clues · {hunt.xp} XP</h2>
             <div className="font-typewriter" style={{ marginBottom: 10 }}>Rank: <b>{rank}</b></div>
-            <div className="font-typewriter hunt-tip">Tips: drag cards around, flip polaroids, peel corners, declassify black bars, try the UV light.</div>
+            <div className="font-typewriter hunt-tip">Tips: drag cards around, flip polaroids, peel corners, declassify black bars, try the UV light. What happens if you move every card?</div>
             {readGame().plays > 0 ? (
               <div className="font-typewriter hunt-tip">Catch the Culprit: best score {readGame().best}</div>
             ) : (
@@ -81,6 +81,7 @@ export default function HuntUI({ hunt }) {
                 </li>
               ))}
               {hunt.secret && <li className="got"><b>{SECRET_CLUE.title}</b><br />{SECRET_CLUE.note}</li>}
+              {hunt.cleared && <li className="got"><b>{CLEARED_CLUE.title}</b><br />{CLEARED_CLUE.note}</li>}
             </ul>
             {count >= total && <button type="button" className="hunt-btn" onClick={hunt.replayFinale}>Replay verdict</button>}
           </div>

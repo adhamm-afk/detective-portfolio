@@ -18,7 +18,7 @@ export default function App() {
   const github = useGitHub();
   const hunt = useHuntState();
   const corkRef = useRef(null);
-  useDraggable(corkRef, (id) => hunt.find(id));
+  useDraggable(corkRef, (id) => hunt.find(id), hunt.setProgress);
   const [activeView, setActiveView] = useState('board');
   const [modalId, setModalId] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -134,6 +134,12 @@ export default function App() {
           <span className="corner-bracket br" />
 
           <div className="cork-surface" ref={corkRef} style={{ cursor: magnifierOn ? 'crosshair' : 'default' }}>
+            {/* Message carved into the cork, revealed as the cards are moved away */}
+            <div className="board-secret" style={{ opacity: hunt.progress ** 2 }} aria-hidden="true">
+              <div>NOTHING HIDES FROM A DETECTIVE.</div>
+              <small>Under every case file: a developer who is curious, persistent and always building.</small>
+            </div>
+
             {/* Optional Detective Flashlight / Spotlight Overlay */}
             {magnifierOn && (
               <div
