@@ -15,7 +15,7 @@ export const PROFILE = {
   aboutExtended: [
     'An Integrated MCA student passionate about programming, web development, and creating useful digital experiences. Always learning, experimenting, and building.',
     'Driven by curiosity, I love exploring unfamiliar technologies, dissecting how systems work under the hood, and picking up new skills across full-stack development, databases, and interactive UI design.',
-    'When I am not debugging code or shipping experiments on GitHub, you can find me chasing scenic horizons with a camera, admiring exotic cars, heading out on adventures, watching great films, or diving into immersive games.',
+    'When I am not debugging code or shipping experiments on GitHub, you can find me chasing scenic horizons and waterfalls with a camera, admiring exotic cars, or heading out on hillside adventures.',
   ],
 };
 
@@ -118,29 +118,9 @@ export const HOBBIES = [
     location: 'Hillside Retreat & Trails',
   },
   {
-    id: 'movies',
-    title: 'Watching Movies',
-    tag: 'EXHIBIT A-04',
-    image: './images/hobbies/movies.jpg',
-    caption: 'Late Night Screenings',
-    description:
-      'From mind-bending mysteries and thrillers to visual sci-fi epics—nothing beats getting lost in great cinematography and sharp storytelling.',
-    location: 'Cinema & Home Screen',
-  },
-  {
-    id: 'gaming',
-    title: 'Playing Games',
-    tag: 'EXHIBIT A-05',
-    image: './images/hobbies/gaming.jpg',
-    caption: 'Interactive Worlds',
-    description:
-      'Exploring story-driven detective mysteries, open-world adventures, and competitive sessions that inspire the interactive feel of my web projects.',
-    location: 'Night Desk Setup',
-  },
-  {
     id: 'exotic-cars-lineup',
     title: 'Exotic Cars & Superbike',
-    tag: 'EXHIBIT A-06',
+    tag: 'EXHIBIT A-04',
     image: './images/hobbies/exotic-cars-lineup.jpg',
     caption: 'Red Carpet Lineup',
     description:
@@ -150,7 +130,7 @@ export const HOBBIES = [
   {
     id: 'exotic-cars-rear',
     title: 'Exotic Cars — Rear Stance',
-    tag: 'EXHIBIT A-07',
+    tag: 'EXHIBIT A-05',
     image: './images/hobbies/exotic-cars-rear.jpg',
     caption: 'Wings & Tailpipes',
     description:
@@ -185,7 +165,7 @@ export const LINKEDIN_DOSSIER = {
     {
       title: 'Creative Problem Solving',
       detail:
-        'Blending visual storytelling (inspired by photography, cinema, and games) with practical software engineering.',
+        'Blending visual storytelling and photography with practical software engineering.',
     },
   ],
 };
@@ -246,6 +226,6 @@ export const BOARD_CLUES = [
     title: 'Surveillance Log: Hobbies',
     category: 'dossier',
     xp: 35,
-    hint: 'Review the top-right Surveillance Report on films, games & photography',
+    hint: 'Review the top-right Surveillance Report on photography, cars & adventures',
   },
 ];

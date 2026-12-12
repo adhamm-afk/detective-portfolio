@@ -440,11 +440,11 @@ export default function Corkboard({
               ))}
             </div>
             <div className="font-typewriter" style={{ fontSize: '11px', lineHeight: 1.45, color: '#2b2620' }}>
-              • Scenery &amp; Exotic Cars
+              • Scenery Photography
+              <br />
+              • Exotic Cars &amp; Lineups
               <br />
               • Adventuring &amp; Trails
-              <br />
-              • Movies &amp; Video Games
             </div>
           </div>
 

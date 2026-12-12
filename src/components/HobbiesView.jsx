@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Camera, Compass, Film, Gamepad2, Car, X, MapPin } from 'lucide-react';
+import { ArrowLeft, Camera, Compass, Car, X, MapPin } from 'lucide-react';
 import { HOBBIES } from '../data/portfolioData';
 
 const HOBBY_ICONS = {
@@ -8,8 +8,6 @@ const HOBBY_ICONS = {
   'exotic-cars-lineup': Car,
   'exotic-cars-rear': Car,
   adventuring: Compass,
-  movies: Film,
-  gaming: Gamepad2,
 };
 
 export default function HobbiesView({ onBack }) {
