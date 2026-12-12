@@ -527,3 +527,202 @@ body,
   background: #8a6430;
   border-radius: 4px;
 }
+
+/* ===================== Cinematic case-file intro ===================== */
+.case-intro {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: #000; perspective: 1200px;
+  transition: opacity 1s ease, visibility 1s;
+}
+.case-intro.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.case-intro::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 55%, rgba(255, 200, 110, 0.22), transparent 45%);
+  opacity: 0; transition: opacity 1.2s ease;
+}
+.case-intro.show::before, .case-intro.open::before { opacity: 1; }
+
+.intro-folder {
+  position: relative; width: min(320px, 78vw); aspect-ratio: 3 / 4;
+  transform: translateY(120vh) rotate(-4deg);
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  cursor: pointer;
+}
+.case-intro.show .intro-folder, .case-intro.open .intro-folder { transform: translateY(0) rotate(-2deg); }
+
+.intro-back, .intro-paper, .intro-cover { position: absolute; inset: 0; border-radius: 6px; }
+.intro-back { background: #8a6a3b; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7); }
+.intro-paper {
+  inset: 6px 8px; background: #f3ead2;
+  background-image: repeating-linear-gradient(transparent 0 23px, rgba(60, 40, 20, 0.12) 23px 24px);
+}
+.intro-cover {
+  background: linear-gradient(135deg, #c49a5a, #a37c42);
+  transform-origin: left center;
+  transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+  backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; text-align: center; padding: 20px;
+  border: 2px solid rgba(60, 35, 10, 0.35);
+}
+.case-intro.open .intro-cover, .case-intro.done .intro-cover { transform: rotateY(-165deg); }
+
+.intro-tab {
+  position: absolute; top: -22px; left: 18px; z-index: 2;
+  background: #c49a5a; padding: 4px 16px; border-radius: 6px 6px 0 0;
+  font: 700 11px 'Courier Prime', monospace; letter-spacing: 0.15em; color: #3a2410;
+}
+.intro-label {
+  background: #f3ead2; padding: 12px 18px; transform: rotate(-1.5deg);
+  font: 700 14px 'Courier Prime', monospace; letter-spacing: 0.12em; color: #2a1a0a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.intro-stamp {
+  font: 900 26px 'Courier Prime', monospace; letter-spacing: 0.12em;
+  color: #b3201c; border: 3px solid #b3201c; padding: 4px 14px;
+  transform: rotate(-9deg); opacity: 0.85;
+}
+.intro-hint {
+  position: absolute; bottom: 9%; left: 0; right: 0; text-align: center;
+  font: 12px 'Courier Prime', monospace; letter-spacing: 0.25em; color: #c9a768; opacity: 0;
+}
+.case-intro.show .intro-hint { opacity: 0.8; animation: introBlink 1.6s infinite 1.4s; }
+@keyframes introBlink { 50% { opacity: 0.25; } }
+.intro-skip {
+  position: absolute; top: 18px; right: 18px; z-index: 3;
+  background: transparent; color: #c9a768; cursor: pointer;
+  border: 1px solid rgba(201, 167, 104, 0.5); border-radius: 999px;
+  padding: 6px 14px; font: 11px 'Courier Prime', monospace; letter-spacing: 0.15em;
+}
+.intro-skip:hover { background: rgba(201, 167, 104, 0.15); }
+
+/* Board items hidden during intro, then dropped in one by one.
+   Uses `translate`/`scale` so each card keeps its own rotate() tilt. */
+.intro-active .pinned-item, .intro-active .taped-banner,
+.intro-active .hud-badge, .intro-active .nav-tab-btn { opacity: 0; }
+
+.board-live .pinned-item, .board-live .taped-banner,
+.board-live .hud-badge, .board-live .nav-tab-btn {
+  animation: pinDrop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+@keyframes pinDrop {
+  from { opacity: 0; translate: 0 -90px; scale: 1.35; filter: blur(3px); }
+  to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-intro { display: none; }
+}
+
+/* ===================== Hidden clue hunt ===================== */
+.hunt-spot {
+  position: absolute; z-index: 6; width: 22px; height: 22px; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  border-radius: 50%; border: 1px dashed rgba(120, 53, 15, 0.45);
+  background: rgba(255, 244, 214, 0.35); color: rgba(120, 53, 15, 0.6);
+  opacity: 0.55; transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.hunt-spot:hover { opacity: 1; transform: scale(1.25); box-shadow: 0 0 10px rgba(251, 191, 36, 0.8); }
+.hunt-spot.found { opacity: 0.9; background: rgba(34, 197, 94, 0.25); border-style: solid; color: #166534; }
+.hunt-spot.hint { animation: huntHint 1.4s infinite; }
+@keyframes huntHint { 50% { box-shadow: 0 0 0 7px rgba(251, 191, 36, 0.35); opacity: 1; } }
+
+.hunt-fab {
+  position: fixed; right: 16px; bottom: 16px; z-index: 40; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+  background: #2a1a0a; color: #f3ead2; border: 2px solid #c49a5a; border-radius: 999px;
+  font: 700 12px 'Courier Prime', monospace; letter-spacing: 0.08em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.hunt-layer { z-index: 10000; }
+.hunt-reveal, .hunt-notebook, .hunt-finale { max-width: 460px; padding: 24px; position: relative; text-align: left; }
+.hunt-kicker { font-size: 11px; font-weight: 700; color: #8e1717; letter-spacing: 0.1em; }
+.hunt-reveal h2, .hunt-notebook h2, .hunt-finale h2 { margin: 6px 0 12px; font-size: 21px; }
+.hunt-notebook ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.hunt-notebook li { padding: 8px 10px; background: #fff; border: 1px dashed #b8ab92; font-size: 13px; color: #8a7f6a; }
+.hunt-notebook li.got { color: #1d1a16; border-style: solid; background: #fffbe8; }
+.hunt-notebook li span { color: #8a7f6a; }
+.hunt-x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #b8ab92; background: #fff; cursor: pointer; display: grid; place-items: center; }
+.hunt-btn { margin-top: 10px; padding: 9px 18px; background: #8e1717; color: #fff; border: 0; border-radius: 4px; cursor: pointer; font: 700 12px 'Courier Prime', monospace; letter-spacing: 0.08em; }
+.hunt-finale { text-align: center; }
+.hunt-case-closed {
+  display: inline-block; font: 900 34px 'Courier Prime', monospace; letter-spacing: 0.12em;
+  color: #b3201c; border: 5px solid #b3201c; padding: 6px 18px; margin: 6px 0 10px;
+  animation: stampSlam 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes stampSlam { from { opacity: 0; transform: scale(3) rotate(-18deg); } to { opacity: 0.92; transform: scale(1) rotate(-7deg); } }
+.hunt-links { display: flex; gap: 12px; justify-content: center; margin: 10px 0; }
+.hunt-links a { color: #8e1717; font-weight: 700; }
+
+/* ===================== Hands-on interactions ===================== */
+.pinned-item { user-select: none; }
+.pinned-item.dragging {
+  cursor: grabbing; z-index: 60 !important; transition: none;
+  transform: rotate(0deg) scale(1.04) !important;
+  box-shadow: 0 28px 46px rgba(0, 0, 0, 0.6) !important;
+}
+.pushpin { pointer-events: auto; cursor: help; }
+
+.hunt-dock { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.hunt-dock .hunt-fab { position: static; }
+.hunt-fab.on { background: #581c87; border-color: #c084fc; color: #f3e8ff; }
+.hunt-toast {
+  position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 10001;
+  background: #2a1a0a; color: #f3ead2; border: 2px solid #c49a5a; border-radius: 6px;
+  padding: 9px 16px; font-size: 13px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.hunt-tip { font-size: 11.5px; color: #5d5549; margin-bottom: 10px; }
+
+/* Polaroid back (flip) */
+.polaroid-back {
+  position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 16px;
+  text-align: center; cursor: pointer; border-radius: inherit;
+  font: 700 21px 'Caveat', cursive; color: #3b2f1d; line-height: 1.15;
+  background: #f5ecd0 repeating-linear-gradient(transparent 0 27px, rgba(60, 40, 20, 0.1) 27px 28px);
+  transform: scaleX(0); transition: transform 0.45s ease;
+}
+.polaroid-back.on { transform: scaleX(1); }
+
+/* Sticky-note corner (peel) */
+.peel-corner {
+  position: absolute; right: 0; bottom: 0; z-index: 8; width: 26px; height: 26px; border: 0; padding: 0; cursor: pointer;
+  background: linear-gradient(135deg, transparent 50%, #e7c14a 50%, #b8901f 100%);
+  box-shadow: -3px -3px 6px rgba(0, 0, 0, 0.25); transition: width 0.35s, height 0.35s;
+}
+.peel-corner.open { width: 48px; height: 48px; }
+.peel-note {
+  position: absolute; right: 54px; bottom: 8px; max-width: 60%; z-index: 7; text-align: right;
+  font: 700 11px 'Courier Prime', monospace; color: #5b3a07; opacity: 0; transition: opacity 0.4s 0.2s;
+}
+.peel-note.on { opacity: 1; }
+.peel-corner.hint, .redact-bar.hint { animation: huntHint 1.4s infinite; }
+
+/* Redacted bar (declassify) */
+.redact-bar {
+  display: inline-block; margin-top: 6px; padding: 2px 8px; border: 0; border-radius: 2px; cursor: pointer;
+  background: #111; color: transparent; font: 700 11px 'Courier Prime', monospace; user-select: none;
+  transition: background 0.5s, color 0.5s 0.15s;
+}
+.redact-bar.open { background: rgba(255, 255, 255, 0); color: #7c1d1d; }
+
+/* UV light mode */
+.uv-on .cork-surface::after { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none; background: rgba(88, 28, 135, 0.3); }
+.uv-on .hunt-spot, .uv-on .peel-corner, .uv-on .redact-bar { opacity: 1; box-shadow: 0 0 14px 4px rgba(192, 132, 252, 0.95); }
+
+/* ===================== Easter egg mini game ===================== */
+.game-card { max-width: 400px; padding: 22px; position: relative; text-align: center; }
+.game-card h2 { margin: 4px 0 10px; font-size: 22px; }
+.game-stats { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 12px; }
+.game-stats b { color: #8e1717; font-size: 15px; }
+.game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.game-tile {
+  aspect-ratio: 1; display: grid; place-items: center; cursor: crosshair; overflow: hidden;
+  background: radial-gradient(circle, #a4743f, #7a5128); border: 3px solid #4e2e1a; border-radius: 10px;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.5); touch-action: manipulation; user-select: none;
+}
+.game-pop { font-size: 42px; animation: gamePop 0.18s ease-out; pointer-events: none; }
+@keyframes gamePop { from { transform: translateY(70%) scale(0.5); } to { transform: none; } }
+.game-msg { font-size: 13px; line-height: 1.6; min-height: 160px; display: grid; align-content: center; justify-items: center; gap: 6px; }
+.game-final { font: 900 54px 'Courier Prime', monospace; color: #8e1717; line-height: 1; }
+.game-best { color: #b3201c; font-weight: 700; animation: stampSlam 0.5s both; }

@@ -1,25 +1,16 @@
 import { useState } from 'react';
+import Spot from '../hunt/Spot';
+import { FlipBack, Peel, Redacted } from '../hunt/Interactions';
 import { Github, Briefcase, Camera, Lock, Sparkles, CheckCircle2, ExternalLink } from 'lucide-react';
 import { BOARD_CLUES, HOBBIES, PROFILE, SKILLS } from '../data/portfolioData';
 
 // Pin coordinates (percentage of corkboard) for SVG red investigation threads
-const STRING_CONNECTIONS = [
-  { id: 'about-dossier', from: [21, 27], to: [34, 42] },
-  { id: 'github-evidence', from: [21, 27], to: [54, 29] },
-  { id: 'forensic-skills', from: [21, 27], to: [72, 74] },
-  { id: 'world-news', from: [21, 27], to: [54, 67] },
-  { id: 'linkedin-stack', from: [21, 27], to: [84, 61] },
-  { id: 'polaroid-scenery', from: [21, 27], to: [17, 79] },
-  { id: 'polaroid-adventure', from: [21, 27], to: [34, 80] },
-  { id: 'field-hobbies', from: [21, 27], to: [84, 29] },
-];
 
 export default function Corkboard({
   github,
   foundClues,
   portraitUnlocked,
   allCluesFound,
-  showStrings,
   onInspectClue,
   onOpenSuspect,
   onRevealPortrait,
@@ -40,40 +31,6 @@ export default function Corkboard({
 
   return (
     <div style={{ position: 'relative', minHeight: '710px' }}>
-      {/* Dynamic SVG Red Yarn Threads */}
-      {showStrings && (
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            zIndex: 8,
-          }}
-        >
-          {STRING_CONNECTIONS.map((conn) => {
-            const active = hoveredId === conn.id || hoveredId === 'suspect-main';
-            const found = isFound(conn.id);
-            return (
-              <line
-                key={conn.id}
-                x1={conn.from[0]}
-                y1={conn.from[1]}
-                x2={conn.to[0]}
-                y2={conn.to[1]}
-                className="yarn-line"
-                stroke={active ? '#ef4444' : found ? '#b91c1c' : '#7f1d1d'}
-                strokeWidth={active ? '0.48' : found ? '0.28' : '0.18'}
-                strokeDasharray={found || active ? undefined : '1.2 1.2'}
-                opacity={hoveredId && !active ? 0.35 : active ? 0.95 : 0.72}
-              />
-            );
-          })}
-        </svg>
-      )}
 
       {/* Top Banner Headers: "suspected" & "Clues" */}
       <div
@@ -267,6 +224,7 @@ export default function Corkboard({
             >
               <span className="red-tape" style={{ top: '-8px', left: '16px', transform: 'rotate(4deg)' }} />
               {renderBadge('about-dossier')}
+              <Spot id="coffee" style={{ right: 12, bottom: 8 }} />
 
               <div className="font-typewriter" style={{ fontSize: '10.5px', fontWeight: 700, color: '#8e1717', marginBottom: '4px' }}>
                 STATEMENT // ABOUT ME
@@ -291,6 +249,7 @@ export default function Corkboard({
             >
               <span className="pushpin" style={{ top: '-7px', left: '50%', transform: 'translateX(-50%)' }} />
               {renderBadge('polaroid-scenery')}
+              <FlipBack id="print" text="Highland Waterfalls. No signal, no bugs, no deadlines." style={{ right: 8, bottom: 34 }} />
               <div className="polaroid-img-wrap">
                 <img src={HOBBIES[0].image} alt="Scenery photography" />
               </div>
@@ -302,6 +261,7 @@ export default function Corkboard({
               onMouseEnter={() => setHoveredId('polaroid-adventure')}
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => onInspectClue('polaroid-adventure')}
+              data-drag-clue="pin"
               style={{ transform: 'rotate(2.2deg)', paddingTop: '14px' }}
             >
               <span className="red-tape" style={{ top: '6px', left: '-14px', transform: 'rotate(-16deg)', width: '44px' }} />
@@ -335,6 +295,7 @@ export default function Corkboard({
           >
             <span className="red-tape" style={{ top: '-9px', left: '22px', transform: 'rotate(-4deg)' }} />
             {renderBadge('github-evidence')}
+              <Spot id="search" style={{ right: 10, bottom: 38 }} />
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <Github size={18} />
@@ -423,6 +384,7 @@ export default function Corkboard({
           >
             <span className="red-tape" style={{ top: '-8px', left: '16px', transform: 'rotate(-5deg)' }} />
             {renderBadge('field-hobbies')}
+              <Spot id="car" style={{ right: 10, bottom: 10 }} />
             <div className="font-typewriter" style={{ fontSize: '10px', fontWeight: 700, color: '#8e1717' }}>
               FIELD SURVEILLANCE REPORT
             </div>
@@ -469,6 +431,7 @@ export default function Corkboard({
             <p style={{ margin: 0, fontSize: '11px', lineHeight: 1.45, color: '#383229' }}>
               Known to experiment relentlessly with modern web code, databases, and creative UI design while chasing adventures beyond the screen...
             </p>
+            <Redacted id="redact" text="React · Python · SQL" />
           </div>
 
           {/* Stacked Yellow LinkedIn Witness Reports (Right Middle-Bottom) */}
@@ -484,6 +447,7 @@ export default function Corkboard({
             <div className="witness-front" style={{ paddingTop: '28px' }}>
               <span className="red-tape" style={{ top: '-8px', left: '16px', transform: 'rotate(-3deg)' }} />
               {renderBadge('linkedin-stack')}
+              <Peel id="key" text="UNDER THE TAPE: Open to internships, collaborations & engineering roles." />
               <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '4px' }}>
                 <Briefcase size={16} color="#0a66c2" />
                 <span className="font-typewriter" style={{ fontSize: '11px', fontWeight: 700, color: '#78350f' }}>
@@ -507,6 +471,7 @@ export default function Corkboard({
           >
             <span className="red-tape" style={{ top: '-9px', left: '22px', transform: 'rotate(-4deg)', width: '50px' }} />
             {renderBadge('forensic-skills')}
+              <Spot id="git" style={{ right: 10, bottom: 8 }} />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
               <div className="font-typewriter" style={{ fontSize: '11.5px', fontWeight: 700 }}>
                 FORENSIC LAB ANALYSIS // TECHNICAL SKILLS

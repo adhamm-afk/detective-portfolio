@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BOARD_CLUES } from './data/portfolioData';
 import { useGitHub } from './hooks/useGitHub';
 import { LeftHudRail, RightNavRail } from './components/HudRails';
@@ -7,17 +7,49 @@ import LinkedInView from './components/LinkedInView';
 import HobbiesView from './components/HobbiesView';
 import InspectionModal from './components/InspectionModal';
 import SettingsModal from './components/SettingsModal';
+import CaseIntro from './components/CaseIntro';
+import HuntUI from './hunt/HuntUI';
+import { useDraggable } from './hunt/useDraggable';
+import { HuntContext, useHuntState } from './hunt/HuntContext';
 
 const STORAGE_KEY = 'adham_detective_case_v1';
 
 export default function App() {
   const github = useGitHub();
+  const hunt = useHuntState();
+  const corkRef = useRef(null);
+  useDraggable(corkRef, (id) => hunt.find(id));
   const [activeView, setActiveView] = useState('board');
   const [modalId, setModalId] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [showStrings, setShowStrings] = useState(true);
   const [magnifierOn, setMagnifierOn] = useState(false);
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
+
+  // Intro phases: 'playing' (black + folder) -> 'live' (cards drop in) -> 'done'
+  const [intro, setIntro] = useState(() => {
+    try {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || sessionStorage.getItem('adham_intro_seen') === '1') return 'done';
+    } catch {
+      return 'done';
+    }
+    return 'playing';
+  });
+  const [introMounted, setIntroMounted] = useState(intro === 'playing');
+
+  // Give every board element a stagger index for the drop-in animation
+  useEffect(() => {
+    if (intro === 'done') return;
+    document
+      .querySelectorAll('.pinned-item, .taped-banner, .hud-badge, .nav-tab-btn')
+      .forEach((el, i) => el.style.setProperty('--i', i));
+  }, [intro]);
+
+  const handleIntroOpen = () => {
+    try { sessionStorage.setItem('adham_intro_seen', '1'); } catch { /* ignore */ }
+    setIntro('live');
+    setTimeout(() => setIntro('done'), 3200);
+  };
 
   const [foundClues, setFoundClues] = useState(() => {
     try {
@@ -52,8 +84,8 @@ export default function App() {
       (sum, clue) => (foundClues.includes(clue.id) ? sum + clue.xp : sum),
       0
     );
-    return clueXp + (portraitUnlocked ? 100 : 0);
-  }, [foundClues, portraitUnlocked]);
+    return clueXp + (portraitUnlocked ? 100 : 0) + hunt.xp;
+  }, [foundClues, portraitUnlocked, hunt.xp]);
 
   const handleInspectClue = (clueId) => {
     setFoundClues((prev) => (prev.includes(clueId) ? prev : [...prev, clueId]));
@@ -70,6 +102,7 @@ export default function App() {
     setFoundClues([]);
     setPortraitUnlocked(false);
     setModalId(null);
+    hunt.reset();
   };
 
   const handlePointerMove = (e) => {
@@ -81,7 +114,11 @@ export default function App() {
   };
 
   return (
-    <main className="detective-stage">
+    <HuntContext.Provider value={hunt}>
+    <main className={`detective-stage${intro === 'playing' ? ' intro-active' : intro === 'live' ? ' board-live' : ''}${hunt.uv ? ' uv-on' : ''}`}>
+      {introMounted && (
+        <CaseIntro onOpen={handleIntroOpen} onDone={() => setIntroMounted(false)} />
+      )}
       <div className="stage-shell">
         <LeftHudRail
           foundClues={foundClues}
@@ -96,7 +133,7 @@ export default function App() {
           <span className="corner-bracket bl" />
           <span className="corner-bracket br" />
 
-          <div className="cork-surface" style={{ cursor: magnifierOn ? 'crosshair' : 'default' }}>
+          <div className="cork-surface" ref={corkRef} style={{ cursor: magnifierOn ? 'crosshair' : 'default' }}>
             {/* Optional Detective Flashlight / Spotlight Overlay */}
             {magnifierOn && (
               <div
@@ -116,7 +153,6 @@ export default function App() {
                 foundClues={foundClues}
                 portraitUnlocked={portraitUnlocked}
                 allCluesFound={allCluesFound}
-                showStrings={showStrings}
                 onInspectClue={handleInspectClue}
                 onOpenSuspect={() => setModalId('suspect-identity')}
                 onRevealPortrait={handleRevealPortrait}
@@ -156,8 +192,6 @@ export default function App() {
 
       {settingsOpen && (
         <SettingsModal
-          showStrings={showStrings}
-          onToggleStrings={() => setShowStrings((s) => !s)}
           magnifierOn={magnifierOn}
           onToggleMagnifier={() => setMagnifierOn((m) => !m)}
           portraitUnlocked={portraitUnlocked}
@@ -166,6 +200,8 @@ export default function App() {
           onClose={() => setSettingsOpen(false)}
         />
       )}
+      <HuntUI hunt={hunt} />
     </main>
+    </HuntContext.Provider>
   );
 }

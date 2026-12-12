@@ -1,8 +1,6 @@
 import { X, RotateCcw, Eye, Sparkles, Search } from 'lucide-react';
 
 export default function SettingsModal({
-  showStrings,
-  onToggleStrings,
   magnifierOn,
   onToggleMagnifier,
   portraitUnlocked,
@@ -40,25 +38,6 @@ export default function SettingsModal({
         <h2 style={{ margin: '4px 0 16px', fontSize: '22px' }}>Investigation Settings</h2>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <label
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '12px',
-              background: '#fff',
-              border: '1px solid #d6cbb3',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            <div>
-              <div style={{ fontWeight: 600, fontSize: '14px' }}>Red Yarn Connections</div>
-              <div style={{ fontSize: '12px', color: '#5d5549' }}>Highlight investigation strings between dossier &amp; clues</div>
-            </div>
-            <input type="checkbox" checked={showStrings} onChange={onToggleStrings} style={{ width: '18px', height: '18px' }} />
-          </label>
-
           <label
             style={{
               display: 'flex',
