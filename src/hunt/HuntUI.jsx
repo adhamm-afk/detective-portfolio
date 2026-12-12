@@ -1,9 +1,17 @@
+import { useState } from 'react';
 import { BookOpen, Flashlight, RotateCcw, X } from 'lucide-react';
 import { HIDDEN_CLUES, SECRET_CLUE, getRank } from '../data/clueHunt';
 import { PROFILE } from '../data/portfolioData';
 import CatchGame, { readGame } from './CatchGame';
 
+const EGG_HINTS = [
+  'Some secrets are typed, not clicked.',
+  'Think arcade. Think 1986. A famous sequence of buttons does the trick.',
+  'Or keep it simple: type the four-letter word for what you do with games.',
+];
+
 export default function HuntUI({ hunt }) {
+  const [hintLevel, setHintLevel] = useState(0);
   const total = HIDDEN_CLUES.length;
   const count = hunt.found.length;
   const rank = getRank(count);
@@ -45,11 +53,25 @@ export default function HuntUI({ hunt }) {
             <h2>{count}/{total} hidden clues · {hunt.xp} XP</h2>
             <div className="font-typewriter" style={{ marginBottom: 10 }}>Rank: <b>{rank}</b></div>
             <div className="font-typewriter hunt-tip">Tips: drag cards around, flip polaroids, peel corners, declassify black bars, try the UV light.</div>
-            <div className="font-typewriter hunt-tip">
-              {readGame().plays > 0
-                ? `Catch the Culprit: best score ${readGame().best}`
-                : 'Rumor: an old arcade cheat code unlocks something on this board...'}
-            </div>
+            {readGame().plays > 0 ? (
+              <div className="font-typewriter hunt-tip">Catch the Culprit: best score {readGame().best}</div>
+            ) : (
+              <div className="font-typewriter hunt-tip">
+                Rumor: something is hidden on this board...
+                {EGG_HINTS.slice(0, hintLevel).map((h, i) => (
+                  <div key={h} className="egg-hint">Hint {i + 1}: {h}</div>
+                ))}
+                {hintLevel < EGG_HINTS.length ? (
+                  <button type="button" className="hunt-link" onClick={() => setHintLevel((l) => l + 1)}>
+                    {hintLevel === 0 ? 'Want a hint?' : 'Another hint'}
+                  </button>
+                ) : (
+                  <button type="button" className="hunt-btn" onClick={() => { hunt.closeNotebook(); hunt.openGame(); }}>
+                    Just let me in
+                  </button>
+                )}
+              </div>
+            )}
             <ul>
               {HIDDEN_CLUES.map((c) => (
                 <li key={c.id} className={hunt.found.includes(c.id) ? 'got' : ''}>
